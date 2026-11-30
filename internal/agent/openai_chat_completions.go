@@ -42,6 +42,78 @@ func (m *OpenAIChatCompletionsModel) ConfigureDeepSeekThinking(enabled bool) {
 	m.DeepSeekThinking = enabled
 }
 
+// WebSearch uses DeepSeek's official Search API, which is designed for agents
+// and remains available to models that cannot use server-side web tools.
+func (m *OpenAIChatCompletionsModel) WebSearch(ctx context.Context, query string) (string, error) {
+	if !strings.EqualFold(m.Provider, "deepseek") {
+		return "", fmt.Errorf("DeepSeek Search API is unavailable for provider %q", m.Provider)
+	}
+	query = strings.TrimSpace(query)
+	if query == "" || len([]rune(query)) > 128 {
+		return "", errors.New("DeepSeek web search query must contain 1 to 128 characters")
+	}
+	if m.Client == nil {
+		m.Client = defaultModelHTTPClient()
+	}
+	endpoint, err := deepSeekSearchEndpoint(m.BaseURL)
+	if err != nil {
+		return "", err
+	}
+	body, err := json.Marshal(map[string]any{"query": query, "count": 5, "need_content": true})
+	if err != nil {
+		return "", fmt.Errorf("encode DeepSeek search request: %w", err)
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodPost, endpoint, bytes.NewReader(body))
+	if err != nil {
+		return "", fmt.Errorf("create DeepSeek search request: %w", err)
+	}
+	request.Header.Set("Content-Type", "application/json")
+	request.Header.Set("Authorization", "Bearer "+m.APIKey)
+	response, err := m.Client.Do(request)
+	if err != nil {
+		if ctx.Err() != nil {
+			return "", ctx.Err()
+		}
+		return "", fmt.Errorf("send DeepSeek Search API request: %w", err)
+	}
+	defer response.Body.Close()
+	responseBody, err := io.ReadAll(io.LimitReader(response.Body, 4*1024*1024))
+	if err != nil {
+		return "", fmt.Errorf("read DeepSeek Search API response: %w", err)
+	}
+	if response.StatusCode < 200 || response.StatusCode >= 300 {
+		message := strings.TrimSpace(string(responseBody))
+		if len(message) > 1000 {
+			message = message[:1000] + "…"
+		}
+		return "", fmt.Errorf("DeepSeek Search API returned HTTP %d: %s", response.StatusCode, message)
+	}
+	var result struct {
+		Results []json.RawMessage `json:"results"`
+	}
+	if err := json.Unmarshal(responseBody, &result); err != nil {
+		return "", fmt.Errorf("decode DeepSeek Search API response: %w", err)
+	}
+	return string(responseBody), nil
+}
+
+func deepSeekSearchEndpoint(baseURL string) (string, error) {
+	parsed, err := url.Parse(strings.TrimSpace(baseURL))
+	if err != nil || parsed.Scheme == "" || parsed.Host == "" {
+		return "", errors.New("invalid DeepSeek base URL")
+	}
+	path := strings.TrimRight(parsed.Path, "/")
+	switch {
+	case strings.HasSuffix(path, "/v1/tools/search"):
+	case strings.HasSuffix(path, "/v1"):
+		path += "/tools/search"
+	default:
+		path += "/v1/tools/search"
+	}
+	parsed.Path = path
+	return parsed.String(), nil
+}
+
 func (m *OpenAIChatCompletionsModel) Stream(ctx context.Context, system string, messages []Message, tools []ToolDefinition, onEvent func(ModelEvent)) (ModelResponse, error) {
 	if m.Client == nil {
 		m.Client = defaultModelHTTPClient()

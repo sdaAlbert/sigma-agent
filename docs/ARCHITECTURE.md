@@ -268,7 +268,7 @@ only when `memory_search_backend` is `hybrid`.
 
 - A stateful session owns the canonical message transcript. Provider-specific request objects are created only at the model boundary.
 - The runtime is an inner tool loop plus an outer conversation loop. A turn may contain several assistant/tool cycles before it settles.
-- Model output streams as normalized lifecycle events. Tool argument deltas are accumulated and validated before execution.
+- Model output streams as normalized lifecycle events. Client `tool_use` argument deltas are accumulated and validated before execution; provider-side `server_tool_use` arguments are accumulated as response content and never dispatched to Sigma's local tool registry.
 - A saved partial model draft is recovery context, not a resumable provider stream: after interruption Sigma makes a new model request rather than continuing from the exact prior token.
 - Tool calls are validated and pass through before/after policy hooks. Tool errors become tool results so the model can recover.
 - A batch executes concurrently only when all its tools use the same supported parallel mode: safe reads, or workspace writes protected by per-path locks. Mixed modes, MCP calls, and shell/test commands execute sequentially. Tool results are appended in the original call order. Path locks coordinate writes inside the workspace runtime; they do not coordinate arbitrary external processes.

@@ -86,7 +86,7 @@ the external paths, instruction hash, memory scope, and starting memory hash.
 | `project_instructions_file` | unset | absolute path after config resolution | Add an external Markdown instruction file to the session prompt without copying it into the target checkout. Maximum 16 KiB; `run.json` records its path and SHA-256. |
 | `memory_file` | unset | absolute path after config resolution | Use an external reviewed memory source instead of the selected repository's `.sigma/MEMORY.md`; it is loaded into the active repository workspace and can receive automatic memory writes. Maximum 25 KiB. |
 | `memory_repository_id` | unset | 1–128 letters, digits, `.`, `_`, `:`, `/`, or `-` | Required with `memory_file`; stable Qdrant/BM25 scope shared by independent clones of one upstream repository. |
-| `web_search_enabled` | `false` | boolean | Add MiniMax's hosted `web_search` as an explicit Agent tool. Uses provider credentials and quota. |
+| `web_search_enabled` | `false` | boolean | Add the selected model provider's supported public-web search as an explicit Agent tool. Uses provider credentials and quota. |
 | `disable_configured_mcp_servers` | `false` | boolean | Skip every MCP server in user/project `mcp.json`; use `true` for issue-only benchmark runs. |
 | `disable_workflow_extensions` | `false` | boolean | Skip package JavaScript workflow extensions and package-declared `sigma.tools`. Personal `command_tools` remain controlled by their own config entries. |
 | `default_tool_permission` | `allow` | `allow`, `deny`, or `ask` | Fallback permission applied to every registered tool. With no risk-class or per-tool override, registered tools run automatically. `ask` requires an interactive TUI approval; non-interactive runs deny it. |
@@ -285,14 +285,15 @@ policies can deny `run_command` and `prepare_environment` when command execution
 is not wanted.
 
 Set `web_search_enabled` to `true` to expose an explicit `web_search` tool to
-the Agent. MiniMax performs the search server-side through its Anthropic
-Messages API; Sigma Agent returns the answer and source URLs to the Agent. This
-is separate from GitHub MCP and is disabled by default. Search use follows
-MiniMax's server-tool availability and may consume provider quota.
-The tool uses the configured `SIGMA_AGENT_BASE_URL` (default
-`https://api.minimaxi.com/anthropic`). MiniMax's server-tool guide shows the
-China endpoint as `https://api.minimax.cn/anthropic`; if the configured host
-does not support `web_search`, set `SIGMA_AGENT_BASE_URL` to the supported host.
+the Agent. The active provider must implement search; Sigma does not silently
+switch to MiniMax. DeepSeek models use DeepSeek's official Search API at
+`/v1/tools/search` with the configured DeepSeek credentials. The Anthropic
+Messages adapter can use MiniMax's hosted `web_search` server tool when that
+endpoint supports it. Both paths return provider results and source URLs to the
+Agent, are separate from GitHub MCP, and may consume provider quota. Search is
+disabled by default. For an auditable run, set `web_search_audit_file` to a
+workspace-relative JSONL path; successful queries and result URLs are recorded
+there without logging API keys.
 
 ## Repository long-term memory
 

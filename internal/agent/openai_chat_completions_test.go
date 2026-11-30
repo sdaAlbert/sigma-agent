@@ -82,6 +82,36 @@ func TestDeepSeekThinkingRequestConfiguration(t *testing.T) {
 	}
 }
 
+func TestDeepSeekSearchAPI(t *testing.T) {
+	var request map[string]any
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		defer r.Body.Close()
+		if r.URL.Path != "/v1/tools/search" {
+			t.Errorf("request path = %q, want /v1/tools/search", r.URL.Path)
+		}
+		if r.Header.Get("Authorization") != "Bearer test-token" {
+			t.Errorf("authorization = %q, want bearer token", r.Header.Get("Authorization"))
+		}
+		body, _ := io.ReadAll(r.Body)
+		_ = json.Unmarshal(body, &request)
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = io.WriteString(w, `{"results":[{"title":"Paper","url":"https://example.org/paper","summary":"Research summary","content":"Full extracted text"}]}`)
+	}))
+	defer server.Close()
+
+	model := &OpenAIChatCompletionsModel{Provider: "deepseek", Model: "deepseek-v4-pro", BaseURL: server.URL, APIKey: "test-token"}
+	result, err := model.WebSearch(context.Background(), "coding agent self improvement research")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if request["query"] != "coding agent self improvement research" || request["count"] != float64(5) || request["need_content"] != true {
+		t.Fatalf("Search API request = %#v", request)
+	}
+	if !strings.Contains(result, "https://example.org/paper") || !strings.Contains(result, "Research summary") {
+		t.Fatalf("Search API response = %s", result)
+	}
+}
+
 func TestOpenAIRequestMessagesAnswersToolCallBeforeAdjacentUserText(t *testing.T) {
 	messages := []Message{
 		{Role: "assistant", Content: []ContentBlock{{

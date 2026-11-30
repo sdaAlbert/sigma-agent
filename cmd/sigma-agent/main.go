@@ -1041,9 +1041,14 @@ func run(workspaceArg, task string, runtimeConfig config.Runtime, resumeID strin
 			WebSearch(context.Context, string) (string, error)
 		})
 		if !ok {
-			return fmt.Errorf("web_search is only supported with the MiniMax provider; current model is %s/%s", activeModelSelection.Provider, activeModelSelection.Model)
+			return fmt.Errorf("web search is enabled but %s/%s does not provide native search; configure an explicit web_search provider", activeModelSelection.Provider, activeModelSelection.Model)
 		}
-		tools = append(tools, workspaceagent.WebSearchTool(searchProvider.WebSearch))
+		if runtimeConfig.WebSearchAuditFile != "" {
+			auditPath := filepath.Join(workspacePath, runtimeConfig.WebSearchAuditFile)
+			tools = append(tools, workspaceagent.WebSearchToolWithAudit(searchProvider.WebSearch, auditPath))
+		} else {
+			tools = append(tools, workspaceagent.WebSearchTool(searchProvider.WebSearch))
+		}
 	}
 	githubMCPEnabled := githubMCP && agent.GitHubMCPConfigured()
 	if githubMCPEnabled {

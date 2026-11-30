@@ -11,6 +11,60 @@ import (
 	"time"
 )
 
+func TestWebSearchToolIsVisibleWhenEnabled(t *testing.T) {
+	tool := WebSearchTool(func(context.Context, string) (string, error) { return "{}", nil })
+	if tool.OnDemand {
+		t.Fatal("WebSearchTool is hidden until on-demand discovery, but config enables it explicitly")
+	}
+}
+
+func TestWebSearchToolWithAuditRecordsQueryAndSources(t *testing.T) {
+	auditPath := filepath.Join(t.TempDir(), ".sigma", "rsi-input", "web-search-audit.jsonl")
+	tool := WebSearchToolWithAudit(func(_ context.Context, query string) (string, error) {
+		return `{"query":"` + query + `","sources":[{"title":"Paper","url":"https://example.org/paper"},{"title":"Docs","url":"https://docs.example.org/agents"}]}`, nil
+	}, auditPath)
+	result, err := tool.Handle(context.Background(), json.RawMessage(`{"query":"coding agent research"}`))
+	if err != nil {
+		t.Fatalf("web search tool error = %v", err)
+	}
+	if !strings.Contains(result, "https://example.org/paper") {
+		t.Fatalf("web search result = %q, want source URLs preserved", result)
+	}
+	data, err := os.ReadFile(auditPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var entry struct {
+		Query   string `json:"query"`
+		Sources []struct {
+			URL string `json:"url"`
+		} `json:"sources"`
+	}
+	if err := json.Unmarshal(data[:len(data)-1], &entry); err != nil {
+		t.Fatalf("decode web search audit: %v", err)
+	}
+	if entry.Query != "coding agent research" || len(entry.Sources) != 2 || entry.Sources[1].URL != "https://docs.example.org/agents" {
+		t.Fatalf("audit entry = %#v, want query and both source URLs", entry)
+	}
+}
+
+func TestWebSearchAuditAcceptsOfficialSearchAPIResults(t *testing.T) {
+	auditPath := filepath.Join(t.TempDir(), "search.jsonl")
+	tool := WebSearchToolWithAudit(func(context.Context, string) (string, error) {
+		return `{"results":[{"title":"Paper","url":"https://example.org/paper","summary":"Research"}]}`, nil
+	}, auditPath)
+	if _, err := tool.Handle(context.Background(), json.RawMessage(`{"query":"agent improvement research"}`)); err != nil {
+		t.Fatalf("web search tool error = %v", err)
+	}
+	data, err := os.ReadFile(auditPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(data), `"url":"https://example.org/paper"`) || !strings.Contains(string(data), `"query":"agent improvement research"`) {
+		t.Fatalf("official search API result was not audited: %s", data)
+	}
+}
+
 func TestTestPurposeCommandsPreserveExitStatus(t *testing.T) {
 	tests := []struct {
 		name    string

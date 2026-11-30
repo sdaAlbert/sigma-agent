@@ -44,6 +44,7 @@ type Runtime struct {
 	MemoryFile                       string            `json:"memory_file,omitempty"`
 	MemoryRepositoryID               string            `json:"memory_repository_id,omitempty"`
 	WebSearchEnabled                 bool              `json:"web_search_enabled"`
+	WebSearchAuditFile               string            `json:"web_search_audit_file,omitempty"`
 	DefaultToolPermission            string            `json:"default_tool_permission"`
 	ToolPermissions                  map[string]string `json:"tool_permissions,omitempty"`
 	RiskPermissions                  map[string]string `json:"risk_permissions,omitempty"`
@@ -189,6 +190,15 @@ func (c Runtime) Validate() error {
 	}
 	if c.MemoryFile != "" && c.MemoryRepositoryID == "" {
 		return errors.New("memory_file requires a stable memory_repository_id")
+	}
+	if c.WebSearchAuditFile != "" {
+		clean := filepath.Clean(c.WebSearchAuditFile)
+		if filepath.IsAbs(c.WebSearchAuditFile) || clean == "." || clean == ".." || strings.HasPrefix(clean, ".."+string(filepath.Separator)) || strings.ContainsAny(c.WebSearchAuditFile, "\x00\r\n") {
+			return errors.New("web_search_audit_file must be a workspace-relative path")
+		}
+		if !c.WebSearchEnabled {
+			return errors.New("web_search_audit_file requires web_search_enabled")
+		}
 	}
 	if len(c.MemoryRepositoryID) > 128 || (c.MemoryRepositoryID != "" && !memoryRepositoryIDPattern.MatchString(c.MemoryRepositoryID)) {
 		return errors.New("memory_repository_id must be 1–128 letters, digits, '.', '_', ':', '/', or '-' and start with a letter or digit")

@@ -1,0 +1,54 @@
+{
+  "source_root": ".",
+  "trace_roots": [
+    "../archive/benchmarks/swebench-verified-mini/runs"
+  ],
+  "task_id": "sphinx-doc__sphinx-8035",
+  "task_issue_file": "var/rsi/pilot/issue-only.txt",
+  "task_repo": "../swb5/sphinx-doc__sphinx-8035",
+  "task_base_commit": "5e6da19f0e44a0ae83944fb6ce18f18f781e1a6e",
+  "agent_binary": "var/verification/sigma-agent-rsi-baseline.exe",
+  "solver_config": "var/rsi/pilot/solver-config.json",
+  "model": "",
+  "max_meta_turns": 40,
+  "max_solve_turns": 128,
+  "artifact_root": "var/rsi/pilot/artifacts",
+  "candidate_build": {
+    "program": "go",
+    "args": [
+      "build",
+      "-o",
+      "{candidate}/bin/sigma-agent.exe",
+      "./cmd/sigma-agent"
+    ]
+  },
+  "validation_commands": [
+    {
+      "program": "go",
+      "args": ["test", "./..."]
+    }
+  ],
+  "evaluator": {
+    "program": "../swb5/swebench-venv/Scripts/python.exe",
+    "args": [
+      "{source_root}/var/rsi/pilot/run_swebench_preserve_container.py",
+      "--dataset",
+      "{source_root}/var/rsi/pilot/dataset-row.json",
+      "--instance-id",
+      "{task_id}",
+      "--predictions",
+      "{predictions}",
+      "--run-id",
+      "sigma-rsi-{run_id}",
+      "--report-dir",
+      "{run_dir}/official-evaluation",
+      "--namespace",
+      "none"
+    ]
+  },
+  "evaluator_result": "logs/run_evaluation/sigma-rsi-{run_id}/sigma-rsi/{task_id}/report.json",
+  "resolved_json_field": "sphinx-doc__sphinx-8035.resolved",
+  "historical_score": 0,
+  "prediction_model": "sigma-rsi",
+  "patch_exclude_paths": ["tests/**"]
+}

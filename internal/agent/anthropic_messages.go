@@ -435,10 +435,10 @@ func decodeMessagesStream(body io.Reader, onEvent func(ModelEvent)) (ModelRespon
 		case "content_block_start":
 			indices[event.Index] = len(response.Content)
 			block := event.ContentBlock
-			if block.Type == "tool_use" {
+			if isToolInputBlock(block.Type) {
 				block.Input = nil
 				partialInputs[event.Index] = &strings.Builder{}
-				if onEvent != nil {
+				if block.Type == "tool_use" && onEvent != nil {
 					onEvent(ModelEvent{Type: "tool_call_start", Index: event.Index, Name: block.Name})
 				}
 			}
@@ -458,10 +458,10 @@ func decodeMessagesStream(body io.Reader, onEvent func(ModelEvent)) (ModelRespon
 			case "input_json_delta":
 				builder := partialInputs[event.Index]
 				if builder == nil {
-					return fmt.Errorf("tool argument delta refers to non-tool block %d", event.Index)
+					return fmt.Errorf("tool argument delta refers to non-tool block %d (type=%q, name=%q)", event.Index, block.Type, block.Name)
 				}
 				builder.WriteString(event.Delta.PartialJSON)
-				if onEvent != nil && event.Delta.PartialJSON != "" {
+				if block.Type == "tool_use" && onEvent != nil && event.Delta.PartialJSON != "" {
 					onEvent(ModelEvent{Type: "tool_input_delta", Text: event.Delta.PartialJSON, Index: event.Index})
 				}
 			case "thinking_delta":
@@ -534,6 +534,13 @@ func decodeMessagesStream(body io.Reader, onEvent func(ModelEvent)) (ModelRespon
 		return ModelResponse{}, errors.New("MiniMax stream ended during tool argument generation")
 	}
 	return response, nil
+}
+
+func isToolInputBlock(blockType string) bool {
+	// Anthropic Messages server tools stream as server_tool_use blocks. Their
+	// input arrives through the same JSON deltas, but those calls must not be
+	// dispatched as Sigma client-side tools.
+	return blockType == "tool_use" || blockType == "server_tool_use"
 }
 
 func retryableStatus(status int) bool {
