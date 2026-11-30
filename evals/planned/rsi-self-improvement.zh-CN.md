@@ -77,6 +77,8 @@ RSI 的探索阶段不限定只能改一类因素，也不限定具体搜索/演
 
 2026-11-23 的首个闭环试点使用 **`sphinx-doc__sphinx-8035`**，官方 F2P 1/1、P2P 2/2；这只证明该次流程跑通，不能称为 RSI 带来的泛化提升。2026-11-24 对此前未解决的 **`sphinx-doc__sphinx-9461`** 做了一个确认尝试，但在第 64 回合、70 次工具调用仍处于代码分析时按用户要求停止；没有任务源码改动，也没有官方评分，记录为 `invalid/incomplete`。该尝试不计为解题成功或官方 unresolved。
 
+逐题运行条件、恢复细节与完整归档分别见 [#8035 已评分 pilot](rsi-pilot-20261123-results.zh-CN.md) 和 [#9461 中止尝试](rsi-pilot-20261124-results.zh-CN.md)。
+
 一次完整 pilot 顺序：
 
 1. Go runner 解析已有 transcript 和事件/trace JSONL，写 manifest 与脱敏的跨任务聚合 evidence；完整路径/hash 留在实验记录中，不传入候选。

@@ -1,8 +1,8 @@
-# Planned evaluations
+# Evaluation plans and pilot records
 
-Nothing in this directory should be read as a completed result. Each study
-must freeze its task set, model/runtime, budget, environment, and evaluator
-before a scored run begins.
+Plan documents describe proposed studies; result records below state their
+run status and validity explicitly. Each scored study must freeze its task set,
+model/runtime, budget, environment, and evaluator before the run begins.
 
 ## Skills and repository memory
 
@@ -22,7 +22,10 @@ It is a plan, not a completed benchmark result. Existing archived traces can be
 used now; only changes to the in-progress trace schema/collector are deferred.
 The Go runner's example configuration is in
 [`rsi-run-config.example.json`](rsi-run-config.example.json).
-The November 24 single-task pilot is recorded in
+The November 23 #8035 pilot officially resolved its task, with manual recovery
+of a candidate-gate false negative; it is not evidence of a general RSI lift.
+See [`rsi-pilot-20261123-results.zh-CN.md`](rsi-pilot-20261123-results.zh-CN.md).
+The November 24 #9461 attempt is recorded in
 [`rsi-pilot-20261124-results.zh-CN.md`](rsi-pilot-20261124-results.zh-CN.md);
-the candidate passed repository checks, but its #9461 solve was stopped before
-any task edit or official evaluation, so it has no benchmark score.
+its candidate passed repository checks, but the solve was stopped before any
+task edit or official evaluation, so it has no benchmark score.
