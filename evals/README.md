@@ -19,12 +19,12 @@ Use this reading order for the primary study:
    to prepare and evaluate a new run. The [task report index](swebench-verified-mini/tasks/README.md)
    links task-level run conditions and archived evidence.
 
-## Planned studies
+## Evaluation plans and RSI pilots
 
-[`planned/README.md`](planned/README.md) lists work that has not produced a
-completed evaluation. A controlled memory-on/off coding comparison is **not
-done**; its protocol and configs are kept under
-[`planned/skills-memory/`](planned/skills-memory/).
+The RSI pilot records cover the [officially resolved #8035 run](planned/rsi-pilot-20261123-results.zh-CN.md)
+and the [interrupted, unscored #9461 attempt](planned/rsi-pilot-20261124-results.zh-CN.md).
+The [plans index](planned/README.md) also links to the proposed controlled
+memory-on/off coding comparison and its example configs.
 
 ## Historical and superseded work
 
@@ -43,7 +43,7 @@ matched comparison.
 ```text
 evals/
 ├── swebench-verified-mini/  # primary study: results, method, task records, protocol
-├── planned/                 # experiments that still need to be run or frozen
+├── planned/                 # experiment plans and RSI pilot records
 ├── historical/              # early Go evidence and superseded plans
 └── templates/               # reusable examples, not scored configs
 ```

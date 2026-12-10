@@ -119,6 +119,8 @@ Go 可执行程序由 `cmd/sigma-agent` 负责组装，可复用的实现模块�
 
 ## 评测
 
+在一次递归自改进（RSI）试点中，RSI 生成的 Sigma 候选版本解出了此前未通过的 Sphinx #8035。SWE-bench 官方评测通过了目标测试（F2P 1/1）和两项回归测试（P2P 2/2）。当时的候选验证曾误报，需要人工恢复。[试点记录与官方报告](evals/planned/rsi-pilot-20261123-results.zh-CN.md) · [RSI 使用说明](docs/SELF_IMPROVEMENT.md)
+
 [`evals/`](evals/README.md) 收录 50 题结果表与失败分析、实验方法、评测协议、问题与恢复记录，以及逐题详情。建议先读[结果与失败分析](evals/swebench-verified-mini/evaluation-results.md)，再读[实验方法](evals/swebench-verified-mini/experiment-method.md)；复现实验或排查运行问题时，再查[评测协议](evals/swebench-verified-mini/benchmark-protocol.md)和[问题日志](evals/swebench-verified-mini/evaluation-issues.md)。
 
 了解项目本身可先读[架构说明](docs/ARCHITECTURE.md)，其中介绍组件边界和 Runtime 流程；[Agent 设计说明](docs/AGENT_DESIGN_NOTES.md)与[写代码能力迭代记录](docs/SIGMA_CODING_AGENT_ITERATION_HISTORY.md)记录编码行为设计及其演进；[配置说明](docs/CONFIGURATION.md)、[使用指南](docs/USAGE.md)和[Docker 文档](docs/DOCKER.md)介绍配置与操作。

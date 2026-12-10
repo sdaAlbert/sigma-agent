@@ -20,7 +20,7 @@
 - 测试题：`sphinx-doc__sphinx-9461`，基线 `939c7bb7ff7c53a4d27df067cea637540f0e1dad`。
 - 求解器：DeepSeek V4 Pro。Web Search、GitHub MCP、workflow extensions 均关闭；Shell 在预热 command image 中以无外网容器运行。
 - 停止时为 64/128 回合、70 次工具调用；没有 tracked 任务 diff，也没有官方评分。
-- 之后按用户要求清理了两张任务镜像和两个临时 worktree；归档轨迹、预检记录、RSI 候选补丁及共享 SWE-bench 缓存保留。详细记录：[完整任务归档](../../../archive/benchmarks/swebench-verified-mini/runs/batch-rsi-20261124-two-task/sphinx-doc__sphinx-9461/rsi-continuation-02/run-record.json)。
+- 之后按用户要求清理了两张任务镜像和两个临时 worktree。运行轨迹、预检记录、RSI 候选补丁及共享 SWE-bench 缓存已保留。本地归档记录位于 `archive/benchmarks/swebench-verified-mini/runs/batch-rsi-20261124-two-task/sphinx-doc__sphinx-9461/rsi-continuation-02/run-record.json`。
 
 ## 结论限制
 

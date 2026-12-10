@@ -4,7 +4,11 @@
 
 **已完成、有效、resolved。** SWE-bench 官方 evaluator 对 `sphinx-doc__sphinx-8035` 返回 `resolved=true`：F2P 1/1、P2P 2/2、评测错误 0。题目基线为 `5e6da19f0e44a0ae83944fb6ce18f18f781e1a6e`。
 
-候选实现了 `:private-members:` 的显式成员列表，支持像 `:members:` 一样选择指定私有成员。官方 source-only patch 包含 `CHANGES`、autodoc 文档和 `sphinx/ext/autodoc/__init__.py`，详见[逐题最终判定与完整归档](../../../archive/benchmarks/swebench-verified-mini/runs/batch-rsi-20261123-sphinx8035/attempt-20261123-meta-web/final-adjudication.json)。
+在此前的已评分尝试中，#8035 为 `unresolved`，F2P 0/1、P2P 1/2。两次运行条件不同，因此这里记录此前未解的一题在 RSI 试点中通过，因果判断仍需同配置配对评测。[历史结果](../swebench-verified-mini/evaluation-results.md) · [本次官方评分 JSON](../swebench-verified-mini/official-evidence/rsi-8035-20261123.json)
+
+本轮 RSI 生成的 **Sigma 改动**给 `edit_file` 补了匹配失败诊断。找不到目标文本时提示重新读取并保留原有缩进，存在多处匹配时提供候选行，并为两种情况补了回归测试。
+
+这版 Sigma 离线生成的 **Sphinx 解题补丁**实现了 `:private-members:` 的显式成员列表，支持像 `:members:` 一样选择指定私有成员。官方评测采用只含实现和文档的补丁，涉及 `CHANGES`、autodoc 文档和 `sphinx/ext/autodoc/__init__.py`。完整归档位于本地 `archive/benchmarks/swebench-verified-mini/runs/batch-rsi-20261123-sphinx8035/attempt-20261123-meta-web/`。
 
 ## 运行条件与恢复
 

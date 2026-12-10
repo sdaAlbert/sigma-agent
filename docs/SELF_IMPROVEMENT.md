@@ -12,13 +12,17 @@ Runner 将阶段写入 `manifest.json`，包括 trace ingestion、候选生成�
 
 ## RSI 单题运行
 
-配置 JSON 需要提供 source root、历史 trace roots、task ID、issue 文件、干净 task checkout、Sigma baseline binary、候选构建命令、验证命令、evaluator 命令和 evaluator 结果字段。构建/评测命令是固定配置，不从模型输出拼接。SWE-bench 运行需先准备好任务命令镜像与 evaluator 镜像，并通过 `evals/swebench-verified-mini/scripts/preflight-swebench-task.ps1`；解题设置明确关闭联网和 MCP。
+从 Sigma 仓库根目录启动，使用[示例配置](../evals/planned/rsi-run-config.example.json)填写本地路径。需要准备历史 trace、题目正文、干净的任务 checkout、Sigma 父版本二进制、求解配置，以及候选构建和评分命令。构建和评分命令来自配置文件。
+
+按[评测协议](../evals/swebench-verified-mini/benchmark-protocol.md)预先准备生成候选和解题各自使用的命令镜像，以及官方评测镜像。候选生成可启用 DeepSeek 官方搜索。runner 为解题阶段写出 `solver-config-offline.json`，在 Docker 中关闭外部网络，同时关闭搜索和 MCP。
 
 ```powershell
 go run ./cmd/sigma-rsi --config .\var\rsi\pilot\run.json
 ```
 
-运行目录放在 `var/rsi/<run-id>`。它包含归一化 trace 指标、RSI evidence、阶段 manifest、优化器输出、candidate patch、解题 transcript、预测 JSONL、官方评测结果和成本日志。不要把隐藏测试、reference patch 或 benchmark evaluator 输入复制进候选 repo；evaluator 输入只由父级运行器保存并传给官方 evaluator。
+runner 在 `artifact_root` 下为每次运行创建 `rsi-<run-id>` 目录，保存 trace 汇总、候选改动、各阶段日志和评分记录。官方评测输入由父级运行器管理，与候选工作区隔离。
+
+[已通过的 #8035 试点](../evals/planned/rsi-pilot-20261123-results.zh-CN.md)记录了官方评分和人工恢复过程。[#9461 试跑](../evals/planned/rsi-pilot-20261124-results.zh-CN.md)在生成解题补丁前中止。
 
 ## 手工工具扩展校验
 
